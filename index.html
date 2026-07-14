@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon"  href="./public/icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/tahoma" rel="stylesheet">
+    <title>مصنع أولاد موسى فلتس</title>
+
+    <meta name="description" content="مصنع تكسير وإعادة تدوير البلاستيك - خدمات فرم وتدوير المخلفات البلاستيكية بأحدث المعدات الصناعية." />
+
+    <meta name="keywords" content="تكسير بلاستيك, إعادة تدوير البلاستيك, مصنع بلاستيك, فرم بلاستيك, تدوير مخلفات, recycling plastic, plastic crusher" />
+
+    <meta property="og:title" content="مصنع تكسير البلاستيك" />
+    <meta property="og:description" content="خدمات احترافية لتكسير وفرم وإعادة تدوير البلاستيك باستخدام أحدث التقنيات." />
+    <meta property="og:image" content="plastic-crusher-icon.png" />
+    <meta property="og:type" content="website" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="مصنع تكسير البلاستيك" />
+    <meta name="twitter:description" content="مصنع متخصص في تكسير وإعادة تدوير البلاستيك." />
+    <meta name="twitter:image" content="plastic-crusher-icon.png" />
+    
+<style>
+
+  body { font-family: 'Cairo' !important ;
+        font-size: 10px !important; 
+        /* background-color: var(--color-light) !important; */
+ }
+  /* --- Custom Scrollbar Styling --- */
+
+/* 1. السكرول بار نفسه (العرض والارتفاع) */
+::-webkit-scrollbar {
+  width: 6px;  /* خليه نحيف عشان يبان Modern */
+  height: 6px; /* للسكرول الأفقي لو ظهر */
+}
+
+/* 2. المجرى (الخلفية اللي بيمشي عليها) */
+::-webkit-scrollbar-track {
+  background: #F8FAFC; /* نفس لون خلفية الصفحة عندك */
+  border-radius: 100px;
+}
+
+/* 3. القبضة (الجزء اللي بيتحرك) */
+::-webkit-scrollbar-thumb {
+  background: #E2E8F0; /* لون هادي مش فاقع */
+  border-radius: 100px;
+  transition: all 0.3s ease;
+}
+
+/* 4. عند الوقوف بالماوس (Hover) */
+::-webkit-scrollbar-thumb:hover {
+  background: #0F172A; /* يقلب كحلي لما المستخدم يلمسه */
+}
+
+/* 5. دعم متصفح Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #E2E8F0 #F8FAFC;
+}
+
+:root {
+  --color-light: #F5FBE6;
+  --color-gray: #BFC9D1;
+  --color-dark: #25343F;
+  --color-accent: #FF9B51;
+}
+
+
+</style>
+            <!-- Tailwind CDN -->
+        <script src="https://cdn.tailwindcss.com"></script> 
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          light: "#F5FBE6",
+          green: "#215E61",
+          dark: "#233D4F",
+          orange: "#DE802B",
+        },
+      },
+    },
+  };
+</script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
