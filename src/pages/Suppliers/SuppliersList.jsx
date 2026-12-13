@@ -10,12 +10,13 @@ import {
   Edit,
   ArrowUpLeft,
   Eye,
-  TrendingUp
+  TrendingUp,
+  FileSpreadsheet
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { showAlertConfirm } from "../../services/alertConfirm";
 
-
+import * as XLSX from "xlsx";
 const SuppliersList = () => {
   const [operations, setOperations] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
@@ -26,6 +27,8 @@ const SuppliersList = () => {
   const [subLoading,setSubLoading]=useState(false);
   const navigate=useNavigate();
   const [showEditModal, setShowEditModal] = useState(false);
+
+  const [editLoading, setEditLoading] = useState(false);
 
 const [editData, setEditData] = useState({
   id: "",
@@ -59,8 +62,11 @@ setEditData({
 
 };
 const updatePaymentHistory = async () => {
-
+    if (editLoading) return;
   try {
+     
+
+        setEditLoading(true);
 
     const res = await api.patch(
 
@@ -95,6 +101,8 @@ const updatePaymentHistory = async () => {
 
     });
 
+  }finally {
+    setEditLoading(false);
   }
 
 };
@@ -290,6 +298,52 @@ const deletePaymentHistory = async (supplierId, paymentId) => {
   }, [searchTerm, suppliers]);
 
 
+  const exportSupplierToExcel = () => {
+    if (!selectedSupplier || operations.length === 0) {
+      showAlert({ title: "لا توجد بيانات لتصديرها", icon: "warning" });
+      return;
+    }
+
+    // تجهيز البيانات وتنسيقها للـ Excel
+    const excelData = operations.map((op, idx) => {
+      let typeText = "";
+      if (op.type === "payment") typeText = "دفعة مسددة";
+      else if (op.type === "debt") typeText = "مديونية";
+      else if (op.type === "delivery") typeText = "نقلة بضاعة";
+      else if (op.type === "return") typeText = "مرتجع قديم";
+
+      let methodText = "---";
+      if (op.source === "payment") {
+        const methods = { cash: "نقدي", wallet: "محفظة", work: "شغل", mail: "بريد", bank: "تحويل بنكي" };
+        methodText = methods[op.paymentMethod] || op.paymentMethod || "نقدي";
+      }
+
+      return {
+        "م": idx + 1,
+        "نوع العملية": typeText,
+        "المبلغ (ج.م)": op.amount || 0,
+        "المدفوع (ج.م)": op.paid !== undefined ? op.paid : "---",
+        "طريقة الدفع": methodText,
+        "التاريخ": new Date(op.date).toLocaleString("ar-EG"),
+        "ملاحظات": op.note === "Updated delivery" ? "تحديث نقلة" : op.note === "New delivery" ? "نقلة جديدة" : op.note === "Return delivery" ? "راجع" : (op.note || "---")
+      };
+    });
+
+    // إنشاء ورقة العمل والمصنف
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    
+    // ضبط اتجاه الشيت من اليمين إلى اليسار (RTL)
+    if (!worksheet["!views"]) worksheet["!views"] = [];
+    worksheet["!views"].push({ RTL: true });
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "كشف الحساب");
+
+    // تحميل الملف
+    const fileName = `كشف_حساب_${selectedSupplier.name.replace(/\s+/g, "_")}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  };
+
   if (loading) return (
     <div className="flex h-screen items-center justify-center bg-light ">
       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange"></div>
@@ -385,6 +439,14 @@ const deletePaymentHistory = async (supplierId, paymentId) => {
 
     {/* أزرار التحكم والعمليات */}
     <div className="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+     <button
+                    onClick={exportSupplierToExcel}
+                    className="flex items-center gap-2 px-4 py-3 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all font-bold text-sm border border-emerald-200"
+                    title="تصدير إلى إكسيل"
+                  >
+                    <FileSpreadsheet size={18} /> تصدير Excel
+                  </button>
+     
       <button
         onClick={() => navigate(`/supplier/printSupplierDetails/${selectedSupplier?._id}`)}
         className="flex items-center gap-2 px-4 py-3 bg-green/10 text-green rounded-xl hover:bg-green hover:text-white transition-all font-bold text-sm"
@@ -882,15 +944,18 @@ className="px-5 py-2 rounded-lg bg-gray-200"
 </button>
 
 <button
-
-onClick={updatePaymentHistory}
-
-className="px-5 py-2 rounded-lg bg-orange text-white"
-
+  onClick={updatePaymentHistory}
+  disabled={editLoading}
+  className="px-5 py-2 rounded-lg bg-orange text-white disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[100px]"
 >
-
-حفظ
-
+  {editLoading ? (
+    <>
+      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+      جاري الحفظ...
+    </>
+  ) : (
+    "حفظ"
+  )}
 </button>
 
 </div>
